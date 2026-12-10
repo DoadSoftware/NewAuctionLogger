@@ -223,6 +223,11 @@ function processAuctionProcedures(whatToProcess, whichInput)
 				addItemsToList('LOAD_MATCH',data);
 				document.getElementById('select_event_div').style.display = 'none';
 				break;
+			case 'REFRESH_DATABASE':
+				addItemsToList('LOAD_MATCH', data);
+				document.getElementById('select_event_div').style.display = 'none';
+				alert('Database refreshed');
+				break;
         	}
     		processWaitingButtonSpinner('END_WAIT_TIMER');
 	    },    
@@ -419,8 +424,7 @@ function addItemsToList(whatToProcess, dataToProcess)
 	        }
 	        table.appendChild(tbody);
 	        document.getElementById('auction_div').appendChild(table);
-	        Category = ["central zone", "east zone", "north zone", "south zone", "west zone", "u19"]
-					.includes(dataToProcess.playersList[0].category.toLowerCase());
+			Category = ["central zone", "east zone", "north zone", "south zone", "west zone", "u19"].includes((dataToProcess.playersList[0].category || "").toLowerCase());
 			let flexContainer = document.createElement('div');
 			flexContainer.style.display = 'flex';
 			flexContainer.style.justifyContent = 'space-between';
@@ -916,11 +920,12 @@ function addItemsToList(whatToProcess, dataToProcess)
 			    }
 			`);
 					
-			row.insertCell(0).appendChild(header_text).appendChild(plye);
+			let playerCell = row.insertCell(0);
+			playerCell.appendChild(header_text);
+			playerCell.appendChild(plye);
 			
 			header_text.style.fontWeight = "bold";
 			header_text.style.fontSize = "16px";
-			$(plye).select2();
 			
 			option = document.createElement('input');
 			option.type = "text";
@@ -970,6 +975,10 @@ function addItemsToList(whatToProcess, dataToProcess)
 	    
 		table.appendChild(tbody);
 		document.getElementById('select_event_div').appendChild(table);
+		
+		if ($('#selectedBroadcaster').val().toUpperCase() !== 'WPL') {
+			$('#selectPlayers').select2({ width: '300px' });
+		}
 		
 		switch ($('#selectedBroadcaster').val().toUpperCase()) {
 		case 'WPL':
@@ -1466,3 +1475,11 @@ function getAvailablePlayers() {
 	        return true;
 	    });
 }
+
+document.addEventListener('keydown', function (e) {
+	if (e.altKey && e.code === 'KeyV') {
+		e.preventDefault();
+		processWaitingButtonSpinner('START_WAIT_TIMER');
+		processAuctionProcedures('REFRESH_DATABASE', null);
+	}
+});

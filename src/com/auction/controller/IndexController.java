@@ -182,9 +182,9 @@ public class IndexController
 				        }
 				    }
 				 // Add player
-			        session_auction.getPlayers().add(
-			            new Player(0, plyrnumber, plyrFullName, plyrTickerName, category, plyrNationality, plyrPhotoName, 
-			            	0, price, AuctionUtil.BID, "", plyrBasePrice, pair, gender, plyrid,"", "","",""));
+				    session_auction.getPlayers().add(new Player(0, plyrnumber, plyrFullName, null, null, plyrTickerName, null, null, null, null, pair, null, null, null,
+				    		null, null, category, plyrNationality, plyrBasePrice, plyrPhotoName, null, null, gender, null, null, null, "", "", 0, null, null, null, null, null, null, null,
+				    		null, null, null, null, null, "", 0, price, AuctionUtil.BID, plyrid, "", "", null));
 
 				    break;
 				default:
@@ -196,9 +196,12 @@ public class IndexController
 					Player ply = allPlayer.get(Integer.valueOf(valueToProcess.split(",")[0])-1);
 					
 					
-					session_auction.getPlayers().add(new Player(ply.getPlayerId(),ply.getPlayerNumber(),ply.getFull_name(),
-							ply.getTicker_name(),ply.getCategory(), ply.getNationality(),ply.getPhotoName(), 0, 
-							Integer.valueOf(valueToProcess.split(",")[1] + "000"),AuctionUtil.BID,ply.getDraft(),ply.getBasePrice(),ply.getPair(), ply.getGender(), "", "", "",ply.getMembers(),ply.getDevelopment()));
+					session_auction.getPlayers().add(new Player( ply.getPlayerId(), ply.getPlayerNumber(), ply.getFull_name(), ply.getFirstname(), ply.getSurname(), ply.getTicker_name(),
+							ply.getIconic(), ply.getDob(), ply.getPlayer_position(), ply.getRank(), ply.getPair(), ply.getU19(), ply.getRole(), ply.getAge(), ply.getHeight(), ply.getWeight(), ply.getCategory(), 
+							ply.getNationality(), ply.getBasePrice(), ply.getPhotoName(), ply.getBatsmanStyle(), ply.getBowlerStyle(), ply.getGender(), ply.getLastYearTeam(), ply.getLastYearPrice(),
+							ply.getOverseasPlayer(), ply.getMembers(), ply.getDevelopment(), ply.getPlayerApiID(), ply.getInDraft(), ply.getRelligationCategory(), ply.getIconinc(), ply.getLastYearCategory(), 
+							ply.getSetNo(), ply.getCurrentYearSet(), ply.getStateAssociation(), ply.getTestCaps(), ply.getOdiCaps(), ply.getT20Caps(), ply.getIpl(), ply.getCapUncap(),
+							ply.getDraft(), 0, Integer.valueOf(valueToProcess.split(",")[1] + "000"), AuctionUtil.BID, "", "", "", null));
 					session_auction.setPlayersList(allPlayer);
 					break;
 				}
@@ -284,7 +287,7 @@ public class IndexController
 			        }
 			        // reset and add back to auction pool
 			        for (Player plyr : reAuctionPlayers) {
-			        	if( plyr.getCategory().equalsIgnoreCase("ELITE"))   	{
+			        	if("ELITE".equalsIgnoreCase(plyr.getCategory())) {
 			        		 plyr.setCategory("PRO");
 			        		 plyr.setBasePrice("500");
 			        	}
@@ -347,6 +350,19 @@ public class IndexController
 			session_auction.setTeamZoneList(AuctionFunctions.PlayerCountPerTeamZoneWise(session_auction.getTeam(), 
 					session_auction.getPlayers(), session_auction.getPlayersList(),session_selected_broadcaster.toUpperCase()));
 			
+			return objectMapper.writeValueAsString(session_auction);
+			
+		case "REFRESH_DATABASE": 
+			allPlayer = auctionService.getAllPlayer();
+			allTeam   = auctionService.getTeams();
+
+			session_auction.setPlayersList(allPlayer);
+			session_auction.setTeam(allTeam);
+
+			new ObjectMapper().writeValue(new File(AuctionUtil.AUCTION_DIRECTORY + AuctionUtil.AUCTION_JSON), session_auction);
+			session_auction = AuctionFunctions.populateMatchVariables(session_auction, allPlayer, allTeam);
+			session_auction.setTeamZoneList(AuctionFunctions.PlayerCountPerTeamZoneWise(session_auction.getTeam(),
+					session_auction.getPlayers(), session_auction.getPlayersList(), session_selected_broadcaster.toUpperCase()));
 			return objectMapper.writeValueAsString(session_auction);
 		
 		case AuctionUtil.LOAD_MATCH: 
