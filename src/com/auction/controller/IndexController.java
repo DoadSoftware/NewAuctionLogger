@@ -49,6 +49,7 @@ public class IndexController
 		if(current_date == null || current_date.isEmpty()) {
 			current_date = AuctionFunctions.getOnlineCurrentDate();
 		}
+		
 		allPlayer = auctionService.getAllPlayer();
 		allTeam = auctionService.getTeams();
 		return "initialise";
@@ -86,6 +87,7 @@ public class IndexController
 						session_auction.getPlayers(), session_auction.getPlayersList(),session_selected_broadcaster.toUpperCase()));
 
 			}
+
 			model.addAttribute("session_selected_broadcaster", session_selected_broadcaster);
 			return "auction";
 		}
@@ -201,7 +203,7 @@ public class IndexController
 							ply.getNationality(), ply.getBasePrice(), ply.getPhotoName(), ply.getBatsmanStyle(), ply.getBowlerStyle(), ply.getGender(), ply.getLastYearTeam(), ply.getLastYearPrice(),
 							ply.getOverseasPlayer(), ply.getMembers(), ply.getDevelopment(), ply.getPlayerApiID(), ply.getInDraft(), ply.getRelligationCategory(), ply.getIconinc(), ply.getLastYearCategory(), 
 							ply.getSetNo(), ply.getCurrentYearSet(), ply.getStateAssociation(), ply.getTestCaps(), ply.getOdiCaps(), ply.getT20Caps(), ply.getIpl(), ply.getCapUncap(),
-							ply.getDraft(), 0, Integer.valueOf(valueToProcess.split(",")[1] + "000"), AuctionUtil.BID, "", "", "", null));
+							ply.getDraft(), 0, Integer.valueOf(valueToProcess.split(",")[1] + "00000"), AuctionUtil.BID, "", "", "", null));
 					session_auction.setPlayersList(allPlayer);
 					break;
 				}
@@ -210,7 +212,7 @@ public class IndexController
 			case AuctionUtil.PLAYER_SOLD: case AuctionUtil.PLAYER_RTM: case "PLAYER_RETAIN": case "PLAYER_SIGNED":
 				if(session_auction.getPlayers() != null && session_auction.getPlayers().size() > 0) {
 					session_auction.getPlayers().get(session_auction.getPlayers().size() - 1).setTeamId(Integer.valueOf(valueToProcess.split(",")[1]));
-					session_auction.getPlayers().get(session_auction.getPlayers().size() - 1).setSoldForPoints(Integer.valueOf(valueToProcess.split(",")[2] + "000"));
+					session_auction.getPlayers().get(session_auction.getPlayers().size() - 1).setSoldForPoints(Integer.valueOf(valueToProcess.split(",")[2] + "00000"));
 					switch(whatToProcess.toUpperCase()) {
 					case AuctionUtil.PLAYER_SOLD:
 						session_auction.getPlayers().get(session_auction.getPlayers().size() - 1).setSoldOrUnsold(AuctionUtil.SOLD);
